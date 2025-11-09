@@ -51,62 +51,109 @@ class _JournalPageState extends State<JournalPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.yellow[100],
-      body: Padding(
-        padding: const EdgeInsets.all(20),
+      backgroundColor: Colors.grey[100],
+      appBar: AppBar(
+        title: const Text('Journal Entry'),
+        backgroundColor: Colors.teal,
+        foregroundColor: Colors.white,
+        elevation: 2,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                "How are you feeling today?",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            const Text(
+              "How are you feeling today?",
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
+
+            // Mood options with hover effect
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                moodOption("Great", Icons.sentiment_very_satisfied, Colors.green),
-                moodOption("Good", Icons.sentiment_neutral, Colors.amber),
-                moodOption("Not Good", Icons.sentiment_dissatisfied, Colors.red),
+                _moodOption("Great", Icons.sentiment_very_satisfied, Colors.green),
+                _moodOption("Good", Icons.sentiment_neutral, Colors.amber),
+                _moodOption("Not Good", Icons.sentiment_dissatisfied, Colors.red),
               ],
             ),
-            const SizedBox(height: 30),
-            TextField(
-              controller: widget.controller,
-              maxLines: 4,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+
+            const SizedBox(height: 40),
+
+            // Text Input Area with card style
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 6,
+                    offset: Offset(0, 3),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(16),
+              child: TextField(
+                controller: widget.controller,
+                maxLines: 6,
+                style: const TextStyle(fontSize: 16, color: Colors.black87),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  hintText: "Write about your day...",
+                  hintStyle: TextStyle(color: Colors.grey[400]),
                 ),
-                hintText: "Write about your day...",
-                filled: true,
-                fillColor: Colors.white,
               ),
             ),
-            const SizedBox(height: 25),
+
+            const SizedBox(height: 40),
+
+            // Buttons row with hover effect
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                MyButton(text: "SAVE", onPressed: widget.onSave),
-                const SizedBox(width: 20),
-                MyButton(text: "CANCEL", onPressed: widget.onCancel),
+                _hoverableButton(
+                  child: MyButton(text: "SAVE", onPressed: widget.onSave),
+                ),
+                const SizedBox(width: 24),
+                _hoverableButton(
+                  child: MyButton(text: "CANCEL", onPressed: widget.onCancel),
+                ),
               ],
             ),
           ],
         ),
       ),
+
+      // Floating mic button with color toggle
       floatingActionButton: FloatingActionButton(
-        backgroundColor: _isListening ? Colors.red : Colors.deepPurple,
+        backgroundColor: _isListening ? Colors.red : Colors.teal,
         onPressed: _isListening ? _stopListening : _startListening,
-        child: Icon(_isListening ? Icons.stop : Icons.mic, color: Colors.white),
+        child: Icon(
+          _isListening ? Icons.stop : Icons.mic,
+          color: Colors.white,
+        ),
       ),
     );
   }
 
-  Widget moodOption(String mood, IconData icon, Color color) {
+  Widget _hoverableButton({required Widget child}) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () {},
+        child: child,
+      ),
+    );
+  }
+
+  Widget _moodOption(String mood, IconData icon, Color color) {
     final bool isSelected = selectedMood == mood;
 
     return GestureDetector(
@@ -115,20 +162,27 @@ class _JournalPageState extends State<JournalPage> {
           selectedMood = mood;
         });
       },
-      child: Column(
-        children: [
-          CircleAvatar(
-            radius: 28,
-            backgroundColor: isSelected ? color.withAlpha(51) : Colors.grey[300],
-
-            child: Icon(icon, size: 32, color: color),
-          ),
-          const SizedBox(height: 6),
-          Text(mood,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: Column(
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundColor:
+                  isSelected ? color.withOpacity(0.2) : Colors.grey[300],
+              child: Icon(icon, size: 36, color: color),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              mood,
               style: TextStyle(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              )),
-        ],
+                fontSize: 16,
+                color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
